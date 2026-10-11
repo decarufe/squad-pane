@@ -1,0 +1,17 @@
+{
+  "name": "squad-pane",
+  "owner": {
+    "name": "Eric De Carufel",
+    "url": "https://github.com/decarufe"
+  },
+  "metadata": {
+    "description": "Panneau TUI en direct pour les équipes d'agents Squad dans Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "squad-pane",
+      "source": "./",
+      "description": "Panneau TUI en direct de la Squad : équipe, rôles, sous-agents en cours et consommation de tokens"
+    }
+  ]
+}
