@@ -6,21 +6,21 @@ d'exécution (et sous quel agent ils tournent) et leur consommation de tokens.
 
 ```
 ╭──────────────────────────────────────────────────────────────╮
-│ 🛸 GestionFrigo                               univers Alien │
+│ ◈ GestionFrigo                                univers Alien │
 │ Focus Lots multiples  ◆ 5 décisions en attente              │
 │ ⠹ 2 agents actifs  ·  1.2M tokens  ↑310k ↓42k ⟲71% cache    │
 ╰──────────────────────────────────────────────────────────────╯
 ━━ Débit ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 48k/5 s max · 10 min
             ▂▃▅▇█▆▄▃▂▁   ▁▂▄▆▇▅▃
 ━━ Équipe ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9 membres
-🛸 Squad        Coordinateur   ⠹ orchestre              410k ██████▌
-🏗️ Dallas       Lead           · active                    0
-🔧 Parker       Backend Dev    ⠹ Refactor auth › Edit   380k ██████
-🧪 Lambert      Testeur        ⠹ Tests lots › Bash      120k █▉
+◈ Squad         Coordinateur   ⠹ orchestre              410k ██████▌
+◆ Dallas        Lead           · active                    0
+◨ Parker        Backend Dev    ⠹ Refactor auth › Edit   380k ██████
+◉ Lambert       Testeur        ⠹ Tests lots › Bash      120k █▉
 ━━ Sous-agents en cours ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3
- ⠹ 🔧 Parker   Refactor auth › Edit   opus-5-5 · 2m13 · 14 outils · 380k
-   └⠹ 🔭 Parker  Find usages › Grep    haiku-5-5 · 20s · 6 outils · 35k
- ⠹ 🧪 Lambert  Tests lots › Bash      sonnet-5-5 · 1m02 · 9 outils · 120k
+ ⠹ ◨ Parker   Refactor auth › Edit   opus-5-5 · 2m13 · 14 outils · 380k
+   └⠹ ◨ Parker  Find usages › Grep    haiku-5-5 · 20s · 6 outils · 35k
+ ⠹ ◉ Lambert  Tests lots › Bash      sonnet-5-5 · 1m02 · 9 outils · 120k
 ```
 
 ## Installation
@@ -45,9 +45,6 @@ panneau s'ouvre au démarrage de chaque session ; `/squad` le rouvre.
 - **Sous-agents en cours** : arbre parent → enfants, modèle, durée, appels d'outils, tokens.
 - **Terminés récemment** et **journal d'orchestration** (`.squad/orchestration-log/`).
 
-Les emojis de `team.md` à présentation textuelle par défaut (🏗️, ⚛️, 🛡️…) sont remplacés par un
-équivalent toujours large (🧱, 💠, 🔰) : sans cela le terminal décale le cadre du panneau.
-
 Les sous-agents sont rattachés à leur membre selon la convention de Squad : `name` égal au nom de
 distribution (`parker`) ou description `🔧 Parker: tâche`. Un sous-agent lancé par un membre lui est
 attribué.
@@ -56,6 +53,12 @@ attribué.
 
 - `/squad` : ouvre le panneau.
 - `/squad reset` : remet les compteurs à zéro.
+
+## Option
+
+`icones` (menu `/config`) : `symboles` par défaut, des icônes d'une colonne colorées selon le rôle
+(◆ lead, ◧ frontend, ◨ backend, ◉ tests…), sûres dans tous les terminaux ; `emoji` reprend ceux de
+`team.md`, au risque de décaler le cadre dans Windows Terminal ou VS Code.
 
 ## Limites
 

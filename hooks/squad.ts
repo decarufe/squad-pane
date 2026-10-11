@@ -27,6 +27,28 @@ export function emojiLarge(emoji: string | undefined): string | undefined {
   return EQUIVALENTS[premier] ?? '🔹'
 }
 
+/**
+ * Icône d'une colonne selon le rôle : les emojis, même « larges », décalent le cadre dans
+ * certains terminaux (Windows Terminal, terminal de VS Code). Coloré par membre au dessin.
+ */
+export function symboleRole(role: string): string {
+  const r = role.toLowerCase()
+  if (/coord/.test(r)) return '◈'
+  if (/lead|archi/.test(r)) return '◆'
+  if (/front|ui|design/.test(r)) return '◧'
+  if (/back|api|data/.test(r)) return '◨'
+  if (/mat[ée]riel|hardware|device|int[ée]gration/.test(r)) return '▣'
+  if (/test|qa/.test(r)) return '◉'
+  if (/scribe|doc/.test(r)) return '≡'
+  if (/monitor|watch/.test(r)) return '◎'
+  if (/fact|v[ée]rif/.test(r)) return '✓'
+  if (/rai|review|revue|s[ée]cu/.test(r)) return '◇'
+  return '●'
+}
+
+/** Icône d'un sous-agent qui n'appartient à aucun membre. */
+export const symboleAgent = (type: string) => (type === 'Explore' ? '○' : '◌')
+
 /** Premier « graphème » emoji d'un texte (avec sélecteur de variante et ZWJ éventuels). */
 export function premierEmoji(texte: string): string | undefined {
   const m = texte.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/u)
@@ -56,7 +78,7 @@ function lignesTableau(md: string, titre: string): string[][] {
 
 export function analyserEquipe(md: string): MembreSquad[] {
   const membres: MembreSquad[] = [
-    { nom: 'Squad', role: 'Coordinateur', emoji: '🛸', statut: 'Coordinator', couleur: '#cad3f5' },
+    { nom: 'Squad', role: 'Coordinateur', emoji: '🛸', symbole: '◈', statut: 'Coordinator', couleur: '#cad3f5' },
   ]
   for (const [nom, role, , statut = ''] of lignesTableau(md, 'Members')) {
     if (!nom) continue
@@ -64,6 +86,7 @@ export function analyserEquipe(md: string): MembreSquad[] {
       nom,
       role: role ?? '',
       emoji: emojiLarge(premierEmoji(statut)) ?? EMOJI_PAR_DEFAUT,
+      symbole: symboleRole(role ?? ''),
       statut: statut.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').trim(),
       couleur: PALETTE[(membres.length - 1) % PALETTE.length] ?? '#cad3f5',
     })

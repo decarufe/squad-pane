@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { ContexteSquad, ExecAgent, MembreSquad, StatutExec } from '../types'
 import {
   CONSO_VIDE, additionner, ajouter, analyserEquipe, analyserFocus, analyserJournal, analyserProjet,
-  arbre, barre, formaterDuree, formaterTokens, identifierLancement, sparkline, sparklineTexte, statutDepuisListe,
+  arbre, barre, formaterDuree, symboleAgent, formaterTokens, identifierLancement, sparkline, sparklineTexte, statutDepuisListe,
   totalTokens,
 } from './squad'
 
@@ -104,7 +104,9 @@ async function synchroniserAgents($: EngineInterface) {
   })
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  const modeEmoji = options.icones === 'emoji'
+  const largeurIcone = modeEmoji ? 3 : 2
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'squad',
@@ -252,6 +254,11 @@ export const register: Register = on => {
     const consos = new Map(membres.map(m => [m.nom, consoMembre(m)]))
     const maxMembre = Math.max(1, ...[...consos.values()].map(totalTokens))
     const couleurDe = (nom?: string) => membres.find(m => m.nom === nom)?.couleur ?? 'subtle'
+    const iconeMembre = (m: MembreSquad) => (modeEmoji ? m.emoji : m.symbole)
+    const iconeAgent = (a: ExecAgent) => {
+      const m = membres.find(x => x.nom === a.membre)
+      return m ? iconeMembre(m) : modeEmoji ? a.emoji : symboleAgent(a.type)
+    }
 
     const total = additionner(conso, ...liste.map(a => a.conso))
     const enCours = liste.filter(a => actif(a.statut))
@@ -267,7 +274,7 @@ export const register: Register = on => {
     const colTok = 7
     // Largeur utile : le corps moins le paddingX du conteneur.
     const utile = largeur - 2
-    const colTache = Math.max(8, utile - 3 - colNom - colRole - colTok - (colBarre + 1) - 1)
+    const colTache = Math.max(8, utile - largeurIcone - colNom - colRole - colTok - (colBarre + 1) - 1)
     const colsSpark = Math.max(10, Math.min(POINTS, largeur - 2))
 
     // Un titre de section tient sur une seule ligne : filet calculé pour remplir exactement la largeur.
@@ -297,7 +304,7 @@ export const register: Register = on => {
         {/* En-tête */}
         <Box borderStyle="round" borderColor="claude" paddingX={1} flexDirection="column">
           <Box flexDirection="row" justifyContent="space-between">
-            <Text bold>🛸 {ctx.projet || 'Squad'}</Text>
+            <Text bold>{modeEmoji ? '🛸 ' : '◈ '}{ctx.projet || 'Squad'}</Text>
             <Text dimColor>{ctx.univers ? `univers ${ctx.univers}` : ''}</Text>
           </Box>
           <Text wrap="truncate-end">
@@ -331,7 +338,7 @@ export const register: Register = on => {
           const occupe = m.nom === 'Squad' ? principalOccupe : !!actuel
           return (
             <Box key={`m-${m.nom}`} flexDirection="row">
-              <Box width={3}><Text>{m.emoji}</Text></Box>
+              <Box width={largeurIcone}><Text color={m.couleur}>{iconeMembre(m)}</Text></Box>
               <Box width={colNom}>
                 <Text bold={occupe} color={m.couleur} wrap="truncate-end">{m.nom}</Text>
               </Box>
@@ -360,7 +367,7 @@ export const register: Register = on => {
           : arbre(enCours).map(({ agent: a, profondeur, dernier }) => (
             <Box key={`a-${a.id}`} flexDirection="row">
               <Text dimColor>{profondeur === 0 ? ' ' : `${'  '.repeat(profondeur)}${dernier ? '└' : '├'}`}</Text>
-              <Text>{pastille(a.statut)} {a.emoji} </Text>
+              <Text>{pastille(a.statut)} <Text color={couleurDe(a.membre)}>{iconeAgent(a)}</Text> </Text>
               <Box width={Math.min(12, colNom)}>
                 <Text bold color={couleurDe(a.membre)} wrap="truncate-end">{a.membre ?? a.type}</Text>
               </Box>
@@ -376,7 +383,7 @@ export const register: Register = on => {
         {recents.length > 0 ? titre('Terminés récemment') : null}
         {recents.map(a => (
           <Box key={`r-${a.id}`} flexDirection="row">
-            <Text> {pastille(a.statut)} {a.emoji} </Text>
+            <Text> {pastille(a.statut)} <Text color={couleurDe(a.membre)}>{iconeAgent(a)}</Text> </Text>
             <Box width={Math.min(12, colNom)}>
               <Text color={couleurDe(a.membre)} wrap="truncate-end">{a.membre ?? a.type}</Text>
             </Box>

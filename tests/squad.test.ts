@@ -43,6 +43,8 @@ describe('lecture de .squad/', () => {
     // 🏗️ (présentation textuelle par défaut) est remplacé par un emoji toujours large.
     expect(equipe[1]).toMatchObject({ role: 'Lead', emoji: '🧱', statut: 'Active' })
     expect(equipe[2]).toMatchObject({ emoji: '🔧' })
+    // Icônes d'une colonne par défaut, selon le rôle.
+    expect(equipe.map(m => m.symbole)).toEqual(['◈', '◆', '◨', '✓'])
     expect(equipe[3]).toMatchObject({ emoji: '🔍', statut: 'Verifier' })
   })
 

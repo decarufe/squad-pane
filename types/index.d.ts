@@ -2,6 +2,7 @@ export type MembreSquad = {
   nom: string
   role: string
   emoji: string
+  symbole: string
   statut: string
   couleur: string
 }

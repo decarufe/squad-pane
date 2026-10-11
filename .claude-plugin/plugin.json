@@ -1,10 +1,31 @@
 {
   "name": "squad-pane",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Panneau TUI en direct de la Squad : équipe, rôles, sous-agents en cours et consommation de tokens",
-  "author": { "name": "Eric De Carufel", "url": "https://github.com/decarufe" },
+  "author": {
+    "name": "Eric De Carufel",
+    "url": "https://github.com/decarufe"
+  },
   "repository": "https://github.com/decarufe/squad-pane",
   "license": "MIT",
-  "keywords": ["squad", "agents", "pane", "tui", "tokens"],
+  "keywords": [
+    "squad",
+    "agents",
+    "pane",
+    "tui",
+    "tokens"
+  ],
+  "userConfig": {
+    "icones": {
+      "type": "string",
+      "title": "Icônes des agents",
+      "description": "« symboles » (une colonne, sûr dans tous les terminaux) ou « emoji » (ceux de team.md ; peut décaler le cadre dans Windows Terminal et VS Code)",
+      "options": [
+        "symboles",
+        "emoji"
+      ],
+      "default": "symboles"
+    }
+  },
   "types": "./types/index.d.ts"
 }
