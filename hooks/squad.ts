@@ -10,9 +10,26 @@ export const CONSO_VIDE: Conso = { entree: 0, sortie: 0, cacheLu: 0, cacheEcrit:
 
 const EMOJI_PAR_DEFAUT = '🤖'
 
+// Emojis dont la présentation par défaut est textuelle (⚛️, 🏗️, 🛡️…) : le terminal les dessine
+// sur deux colonnes alors que la mise en page en compte une, ce qui décale tout le cadre.
+// On les remplace par un équivalent toujours large, sinon par un losange neutre.
+const EQUIVALENTS: Record<string, string> = {
+  '🏗': '🧱', '⚛': '💠', '🛡': '🔰', '⚙': '🔧', '🖥': '💻', '✏': '📝', '☁': '⛅',
+  '✍': '📝', '⚖': '📐', '🕵': '🔎', '🗂': '📁', '🛠': '🔧', '🗄': '📦', '☎': '📞', '✈': '🚀',
+}
+
+/** Un emoji sûr pour le terminal : présentation emoji par défaut, sans sélecteur de variante. */
+export function emojiLarge(emoji: string | undefined): string | undefined {
+  if (!emoji) return undefined
+  const base = emoji.replace(/[\uFE0E\uFE0F]/g, '')
+  if (/^\p{Emoji_Presentation}(?:\u200D\p{Emoji_Presentation})*$/u.test(base)) return base
+  const premier = [...base][0] ?? ''
+  return EQUIVALENTS[premier] ?? '🔹'
+}
+
 /** Premier « graphème » emoji d'un texte (avec sélecteur de variante et ZWJ éventuels). */
 export function premierEmoji(texte: string): string | undefined {
-  const m = texte.match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}️?)*/u)
+  const m = texte.match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*/u)
   return m?.[0]
 }
 
@@ -46,8 +63,8 @@ export function analyserEquipe(md: string): MembreSquad[] {
     membres.push({
       nom,
       role: role ?? '',
-      emoji: premierEmoji(statut) ?? EMOJI_PAR_DEFAUT,
-      statut: statut.replace(/\p{Extended_Pictographic}️?/gu, '').trim(),
+      emoji: emojiLarge(premierEmoji(statut)) ?? EMOJI_PAR_DEFAUT,
+      statut: statut.replace(/\p{Extended_Pictographic}\uFE0F?/gu, '').trim(),
       couleur: PALETTE[(membres.length - 1) % PALETTE.length] ?? '#cad3f5',
     })
   }
@@ -85,7 +102,7 @@ export function identifierLancement(
   nom: string | undefined,
   description: string,
 ): { membre?: MembreSquad; tache: string } {
-  const m = description.match(/^\s*(?:\p{Extended_Pictographic}️?\s*)*([^:]{1,40}):\s*(.+)$/u)
+  const m = description.match(/^\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)*([^:]{1,40}):\s*(.+)$/u)
   const candidats = [nom, m?.[1]].filter((c): c is string => !!c).map(normaliser)
   const membre = equipe.find(x => candidats.includes(normaliser(x.nom)))
   return { membre, tache: (membre && m?.[2] ? m[2] : description).trim() }
@@ -207,7 +224,7 @@ export function sparkline(valeurs: number[], colonnes: number, rangees: number):
       const v = c < decalage ? 0 : (vue[c - decalage] ?? 0)
       const hauteur = Math.round((v / max) * rangees * 8)
       const niveau = Math.max(0, Math.min(8, hauteur - (rangees - 1 - r) * 8))
-      const car = v > 0 && niveau === 0 && r === rangees - 1 ? '▁' : niveaux.charAt(niveau)
+      const car = niveau === 0 && r === rangees - 1 ? '▁' : niveaux.charAt(niveau)
       const i = (r * colonnes + c) * 12
       vueDonnees.setUint32(i, car.codePointAt(0)!, true)
       vueDonnees.setUint32(i + 4, v > 0 ? degrade(v / max) : 0x494d64, true)

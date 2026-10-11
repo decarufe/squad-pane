@@ -2,7 +2,7 @@ import { describe, expect, test } from 'claude-code/testing'
 
 import type { ExecAgent } from '../types'
 import {
-  CONSO_VIDE, analyserEquipe, analyserFocus, analyserJournal, analyserProjet, arbre, barre, base64,
+  CONSO_VIDE, analyserEquipe, analyserFocus, emojiLarge, analyserJournal, analyserProjet, arbre, barre, base64,
   formaterTokens, identifierLancement, sparkline,
 } from '../hooks/squad'
 
@@ -40,7 +40,9 @@ describe('lecture de .squad/', () => {
   test('team.md donne le coordinateur puis les membres, avec leur emoji', async () => {
     const equipe = analyserEquipe(TEAM)
     expect(equipe.map(m => m.nom)).toEqual(['Squad', 'Dallas', 'Parker', 'Fact Checker'])
-    expect(equipe[1]).toMatchObject({ role: 'Lead', emoji: '🏗️', statut: 'Active' })
+    // 🏗️ (présentation textuelle par défaut) est remplacé par un emoji toujours large.
+    expect(equipe[1]).toMatchObject({ role: 'Lead', emoji: '🧱', statut: 'Active' })
+    expect(equipe[2]).toMatchObject({ emoji: '🔧' })
     expect(equipe[3]).toMatchObject({ emoji: '🔍', statut: 'Verifier' })
   })
 
@@ -88,6 +90,16 @@ describe('mise en forme', () => {
     expect(formaterTokens(2_500_000)).toBe('2.50M')
     expect(barre(50, 100, 4)).toBe('██')
     expect(barre(100, 100, 2)).toBe('██')
+  })
+
+  test('emojis : toujours en présentation large', async () => {
+    const vs16 = String.fromCodePoint(0xfe0f)
+    expect(emojiLarge('⚛' + vs16)).toBe('💠')
+    expect(emojiLarge('🛡' + vs16)).toBe('🔰')
+    expect(emojiLarge('🧪')).toBe('🧪')
+    expect(emojiLarge('🔍' + vs16)).toBe('🔍')
+    expect(emojiLarge('♟' + vs16)).toBe('🔹')
+    expect(emojiLarge(undefined)).toBeUndefined()
   })
 
   test('base64 conforme', async () => {

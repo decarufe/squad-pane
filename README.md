@@ -7,7 +7,7 @@ d'exécution (et sous quel agent ils tournent) et leur consommation de tokens.
 ```
 ╭──────────────────────────────────────────────────────────────╮
 │ 🛸 GestionFrigo                               univers Alien │
-│ Focus Lots multiples  ✉ 5 décisions en attente              │
+│ Focus Lots multiples  ◆ 5 décisions en attente              │
 │ ⠹ 2 agents actifs  ·  1.2M tokens  ↑310k ↓42k ⟲71% cache    │
 ╰──────────────────────────────────────────────────────────────╯
 ━━ Débit ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 48k/5 s max · 10 min
@@ -44,6 +44,9 @@ panneau s'ouvre au démarrage de chaque session ; `/squad` le rouvre.
   en cours, ses tokens et une barre proportionnelle. Le coordinateur porte la boucle principale.
 - **Sous-agents en cours** : arbre parent → enfants, modèle, durée, appels d'outils, tokens.
 - **Terminés récemment** et **journal d'orchestration** (`.squad/orchestration-log/`).
+
+Les emojis de `team.md` à présentation textuelle par défaut (🏗️, ⚛️, 🛡️…) sont remplacés par un
+équivalent toujours large (🧱, 💠, 🔰) : sans cela le terminal décale le cadre du panneau.
 
 Les sous-agents sont rattachés à leur membre selon la convention de Squad : `name` égal au nom de
 distribution (`parker`) ou description `🔧 Parker: tâche`. Un sous-agent lancé par un membre lui est

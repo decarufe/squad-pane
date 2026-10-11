@@ -237,7 +237,7 @@ export const register: Register = on => {
     if (!ctx.trouve) {
       return (
         <Box flexDirection="column" paddingX={1}>
-          <Text bold color="warning">⚠ Aucune Squad ici</Text>
+          <Text bold color="warning">! Aucune Squad ici</Text>
           <Text dimColor>Le panneau lit .squad/team.md à la racine du projet.</Text>
         </Box>
       )
@@ -265,22 +265,31 @@ export const register: Register = on => {
     const colRole = largeur >= 70 ? 22 : 0
     const colBarre = Math.max(6, Math.min(16, Math.floor(largeur / 6)))
     const colTok = 7
-    const colTache = Math.max(8, largeur - 4 - colNom - colRole - colBarre - colTok - 4)
-    const colsSpark = Math.max(10, Math.min(POINTS, largeur - 4))
+    // Largeur utile : le corps moins le paddingX du conteneur.
+    const utile = largeur - 2
+    const colTache = Math.max(8, utile - 3 - colNom - colRole - colTok - (colBarre + 1) - 1)
+    const colsSpark = Math.max(10, Math.min(POINTS, largeur - 2))
 
-    const titre = (texte: string, droite?: string) => (
-      <Box marginTop={1} flexDirection="row">
-        <Text bold color="claude">{`━━ ${texte} `}</Text>
-        <Box flexGrow={1}><Text dimColor wrap="truncate-end">{'━'.repeat(largeur)}</Text></Box>
-        {droite ? <Text dimColor>{` ${droite}`}</Text> : null}
-      </Box>
-    )
+    // Un titre de section tient sur une seule ligne : filet calculé pour remplir exactement la largeur.
+    const titre = (texte: string, droite?: string) => {
+      const gauche = `━━ ${texte} `
+      const fin = droite ? ` ${droite}` : ''
+      const filet = '━'.repeat(Math.max(2, utile - gauche.length - fin.length))
+      return (
+        <Box marginTop={1}>
+          <Text wrap="truncate-end">
+            <Text bold color="claude">{gauche}</Text>
+            <Text dimColor>{filet}{fin}</Text>
+          </Text>
+        </Box>
+      )
+    }
 
     const pastille = (s: StatutExec) =>
       s === 'en-cours' ? <Text color="warning">{spin}</Text>
         : s === 'attente' ? <Text color="suggestion">◌</Text>
-          : s === 'termine' ? <Text color="success">✔</Text>
-            : s === 'echec' ? <Text color="error">✘</Text>
+          : s === 'termine' ? <Text color="success">✓</Text>
+            : s === 'echec' ? <Text color="error">✗</Text>
               : <Text dimColor>■</Text>
 
     return (
@@ -294,7 +303,7 @@ export const register: Register = on => {
           <Text wrap="truncate-end">
             <Text dimColor>Focus </Text>{ctx.focus || '—'}
             {ctx.decisionsEnAttente > 0
-              ? <Text color="warning">{`  ✉ ${ctx.decisionsEnAttente} décision${ctx.decisionsEnAttente > 1 ? 's' : ''} en attente`}</Text>
+              ? <Text color="warning">{`  ◆ ${ctx.decisionsEnAttente} décision${ctx.decisionsEnAttente > 1 ? 's' : ''} en attente`}</Text>
               : null}
           </Text>
           <Text wrap="truncate-end">
