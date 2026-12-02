@@ -3,7 +3,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import type { ExecAgent } from '../types'
 import {
   CONSO_VIDE, analyserEquipe, analyserFocus, emojiLarge, analyserJournal, analyserProjet, arbre, barre, base64,
-  formaterTokens, identifierLancement, sparkline,
+  formaterTokens, identifierLancement, sparkline, sparklineSvg, sparklineTexte,
 } from '../hooks/squad'
 
 const TEAM = `# Squad Team
@@ -112,5 +112,43 @@ describe('mise en forme', () => {
   test('sparkline : 12 octets par cellule', async () => {
     const cellules = sparkline([0, 5, 10], 4, 2)
     expect(cellules.length).toBe(Math.ceil((4 * 2 * 12) / 3) * 4)
+  })
+
+  test('sparklineSvg : série vide, ligne de base seule', async () => {
+    const { source, alt } = sparklineSvg([], 120, 48)
+    expect(source.startsWith('<svg ')).toBe(true)
+    expect(source).toContain('viewBox="0 0 480 48"')
+    expect(source).toContain('<line ')
+    expect(source).not.toContain('<rect')
+    expect(alt).toBe('Débit des tokens sur 10 min : aucun token consommé')
+  })
+
+  test('sparklineSvg : zéros, négatifs et non finis comptent pour 0', async () => {
+    const { source } = sparklineSvg([0, -5, Number.NaN, Number.POSITIVE_INFINITY, 0], 10, 48)
+    expect(source).not.toContain('<rect')
+    expect(source).not.toMatch(/NaN|Infinity/)
+  })
+
+  test('sparklineSvg : une barre par valeur positive, alignée à droite, au moins 1 px', async () => {
+    const { source, alt } = sparklineSvg([1, 0, 1_000_000], 4, 48)
+    const rects = source.match(/<rect [^>]*\/>/g) ?? []
+    expect(rects).toHaveLength(2)
+    expect(rects[0]).toContain('x="4"')
+    expect(rects[0]).toContain('height="1"')
+    expect(rects[1]).toContain('x="12"')
+    expect(rects[1]).toContain('height="47"')
+    expect(rects[1]).toContain('fill="#ed8796"')
+    expect(alt).toBe('Débit des tokens sur 10 min : maximum 1.00M par 5 s')
+  })
+
+  test('sparklineSvg : ne garde que les derniers points et reste sous la limite', async () => {
+    const { source } = sparklineSvg(Array.from({ length: 500 }, (_, i) => i + 1), 120, 48)
+    expect((source.match(/<rect /g) ?? []).length).toBe(120)
+    expect(source.length).toBeLessThan(131072)
+  })
+
+  test('sparklineTexte : toujours la largeur demandée, ligne de base visible', async () => {
+    expect(sparklineTexte([], 5)).toBe('▁▁▁▁▁')
+    expect(sparklineTexte([0, 8], 3)).toBe('▁▁█')
   })
 })

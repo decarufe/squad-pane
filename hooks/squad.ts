@@ -257,9 +257,35 @@ export function sparkline(valeurs: number[], colonnes: number, rangees: number):
   return base64(octets)
 }
 
-/** Repli sans Raster (surfaces autres que le terminal) : une ligne de blocs. */
-export function sparklineTexte(valeurs: number[], colonnes: number): string {
-  const vue = valeurs.slice(-colonnes)
+const PAS_SVG = 4 // px par seau : barre de 3 px, 1 px d'écart
+const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`
+const valide = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0)
+
+/** Sparkline en SVG (surfaces sans Raster : VS Code, desktop, mobile) : histogramme et ligne de base. */
+export function sparklineSvg(valeurs: number[], points: number, hauteur: number): { source: string; alt: string } {
+  const vue = valeurs.slice(-points).map(valide)
+  const decalage = points - vue.length
   const max = Math.max(1, ...vue)
-  return vue.map(v => (v > 0 ? '▁▂▃▄▅▆▇█'.charAt(Math.min(7, Math.floor((v / max) * 8))) : ' ')).join('')
+  const largeur = points * PAS_SVG
+  const barres = vue.map((v, i) => {
+    if (v === 0) return ''
+    const h = Math.max(1, Math.round((v / max) * (hauteur - 1)))
+    return `<rect x="${(decalage + i) * PAS_SVG}" y="${hauteur - 1 - h}" width="3" height="${h}" fill="${hex(degrade(v / max))}"/>`
+  }).join('')
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" width="${largeur}" height="${hauteur}" viewBox="0 0 ${largeur} ${hauteur}" preserveAspectRatio="none">`
+    + barres
+    + `<line x1="0" y1="${hauteur - 0.5}" x2="${largeur}" y2="${hauteur - 0.5}" stroke="#494d64" stroke-width="1"/>`
+    + '</svg>'
+  const alt = vue.some(v => v > 0)
+    ? `Débit des tokens sur 10 min : maximum ${formaterTokens(max)} par 5 s`
+    : 'Débit des tokens sur 10 min : aucun token consommé'
+  return { source, alt }
+}
+
+/** Repli sans Raster ni Svg : une ligne de blocs, ligne de base visible même sans activité. */
+export function sparklineTexte(valeurs: number[], colonnes: number): string {
+  const vue = valeurs.slice(-colonnes).map(valide)
+  const max = Math.max(1, ...vue)
+  const blocs = vue.map(v => (v > 0 ? '▁▂▃▄▅▆▇█'.charAt(Math.min(7, Math.floor((v / max) * 8))) : '▁')).join('')
+  return '▁'.repeat(colonnes - vue.length) + blocs
 }
