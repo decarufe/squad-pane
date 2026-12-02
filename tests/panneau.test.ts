@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
 
 const PANNEAU = {
   component: 'Pane',
@@ -20,14 +21,10 @@ const TEAM = `> GestionFrigo
 - **Casting universe:** Alien
 `
 
-test('sans .squad/, le panneau le dit', async ($, on) => {
-  mock.clock(on)
-  const ui = await $.ui.mount({ plugin: 'squad-pane', surface: 'terminal', ...PANNEAU })
-  expect(await ui.find({ type: 'Text', text: /Aucune Squad ici/ })).toBeDefined()
-  await ui.unmount()
-})
+type On = Parameters<TestBody>[1]
 
-test('équipe, sous-agent en cours et sa consommation', async ($, on) => {
+/** Une Squad dans /projet : team.md, focus et une décision en attente. */
+function preparerSquad(on: On) {
   mock.clock(on)
   on('session.root', () => ({ value: '/projet' }))
   on('fs.read', ($, e) => {
@@ -39,18 +36,51 @@ test('équipe, sous-agent en cours et sa consommation', async ($, on) => {
     value: e.path.endsWith('inbox') ? [{ name: 'a.md', kind: 'file' as const, size: 1, mtimeMs: 0, isLink: false }] : [],
   }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
+}
+
+test('sans .squad/, le panneau le dit', async ($, on) => {
+  mock.clock(on)
+  const ui = await $.ui.mount({ plugin: 'squad-pane', surface: 'terminal', ...PANNEAU })
+  expect(await ui.find({ type: 'Text', text: /Aucune Squad ici/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('équipe, sous-agent en cours et sa consommation', async ($, on) => {
+  preparerSquad(on)
   on('agent.spawn', () => ({ model: 'claude-opus-5-5', agentId: 'ag-1' }))
 
   await $.command.run({ command: 'squad', args: '' } as never)
   await $.agent.spawn({ prompt: 'Refactor', description: '🔧 Parker: Refactor du module auth', name: 'parker' } as never)
 
-  for (const surface of ['terminal'] as const) {
+  for (const surface of ['terminal', 'vscode'] as const) {
     const ui = await $.ui.mount({ plugin: 'squad-pane', surface, ...PANNEAU })
     expect(await ui.find({ type: 'Text', text: /Lots multiples/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /1 décision en attente/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Dallas/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Refactor du module auth/ })).toBeDefined()
-    expect(await ui.find({ type: 'Raster', key: 'debit' })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('le débit est un Raster dans le terminal', async ($, on) => {
+  preparerSquad(on)
+  await $.command.run({ command: 'squad', args: '' } as never)
+  const ui = await $.ui.mount({ plugin: 'squad-pane', surface: 'terminal', ...PANNEAU })
+  expect(await ui.find({ type: 'Raster', key: 'debit' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('le débit est un Svg visible dès l\'ouverture hors du terminal', async ($, on) => {
+  preparerSquad(on)
+  await $.command.run({ command: 'squad', args: '' } as never)
+  for (const surface of ['vscode', 'desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ plugin: 'squad-pane', surface, ...PANNEAU })
+    const svg = await ui.find({ type: 'Svg' })
+    expect(svg).toBeDefined()
+    expect(String(svg?.props.source)).toContain('<line ')
+    expect(svg?.props.alt).toBe('Débit des tokens sur 10 min : aucun token consommé')
+    expect(svg?.props.height).toBe(48)
+    expect(await ui.find({ type: 'Text', text: /Dallas/ })).toBeDefined()
     await ui.unmount()
   }
 })

@@ -39,7 +39,8 @@ panneau s'ouvre au démarrage de chaque session ; `/squad` le rouvre.
 - **En-tête** : projet et univers de distribution, focus (`.squad/identity/now.md`), décisions en
   attente (`.squad/decisions/inbox/`), agents actifs et tokens consommés (entrée, sortie, part
   servie par le cache, requêtes).
-- **Débit** : sparkline de 10 minutes, un point toutes les 5 s.
+- **Débit** : histogramme de 10 minutes, un point toutes les 5 s. Une sparkline dans le terminal,
+  un graphique SVG dans VS Code, Claude Code Desktop et l'application mobile.
 - **Équipe** : chaque membre de `.squad/team.md` avec son icône, son rôle, sa tâche et son outil
   en cours, ses tokens et une barre proportionnelle. Le coordinateur porte la boucle principale.
 - **Sous-agents en cours** : arbre parent → enfants, modèle, durée, appels d'outils, tokens.
@@ -65,6 +66,7 @@ attribué.
 - Consommation en tokens, sans conversion en dollars.
 - Seuls les agents de la session Claude Code courante sont suivis.
 - Le mod observe sans jamais bloquer un appel d'outil ni un lancement d'agent.
+- Dans VS Code, le graphique est une image : pas d'infobulle au survol.
 
 ## Développement
 

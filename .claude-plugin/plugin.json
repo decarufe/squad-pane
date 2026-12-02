@@ -1,6 +1,6 @@
 {
   "name": "squad-pane",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Panneau TUI en direct de la Squad : équipe, rôles, sous-agents en cours et consommation de tokens",
   "author": {
     "name": "Eric De Carufel",

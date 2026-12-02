@@ -4,7 +4,8 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { ContexteSquad, ExecAgent, MembreSquad, StatutExec } from '../types'
 import {
   CONSO_VIDE, additionner, ajouter, analyserEquipe, analyserFocus, analyserJournal, analyserProjet,
-  arbre, barre, formaterDuree, symboleAgent, formaterTokens, identifierLancement, sparkline, sparklineTexte, statutDepuisListe,
+  arbre, barre, formaterDuree, symboleAgent, formaterTokens, identifierLancement, sparkline, sparklineSvg, sparklineTexte,
+  statutDepuisListe,
   totalTokens,
 } from './squad'
 
@@ -12,6 +13,7 @@ const PANNEAU = 'squad'
 const TITRE = 'Squad'
 const SEAU_MS = 5000 // un point de sparkline toutes les 5 s
 const POINTS = 120 // 10 minutes d'historique
+const HAUTEUR_SVG = 48 // px du graphique de débit hors terminal
 const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 
 const CONTEXTE_VIDE: ContexteSquad = {
@@ -227,7 +229,12 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'Pane', requestId: PANNEAU }, async ($, e) => {
     const elements = $.ui.resolve(e)
     const { Box, Text } = elements
-    const Raster = 'Raster' in elements ? elements.Raster : undefined
+    // Choisi par la surface, pas par la table : à l'exécution elle porte aussi les éléments que la surface
+    // ne dessine pas (un Raster sur VS Code y devient une Box vide).
+    const Raster = e.surface === 'terminal' && 'Raster' in elements ? elements.Raster : undefined
+    const Svg = (e.surface === 'vscode' || e.surface === 'desktop' || e.surface === 'mobile') && 'Svg' in elements
+      ? elements.Svg
+      : undefined
     const largeur = Math.max(30, e.props.bodyColumns)
     const [membres, ctx, tous, conso, points, t, principalOccupe] = await Promise.all([
       read($, equipe), read($, contexte), read($, agents), read($, principal), read($, serie), read($, tic),
@@ -325,9 +332,12 @@ export const register: Register = (on, options) => {
 
         {/* Débit */}
         {titre("Débit", `${formaterTokens(Math.max(0, ...points))}/5 s max · 10 min`)}
+        {/* Terminal : cellules ; VS Code, desktop, mobile : SVG en pixels, toujours les 120 points ; sinon texte. */}
         {Raster
           ? <Raster key="debit" columns={colsSpark} rows={3} cells={sparkline(points, colsSpark, 3)} />
-          : <Text color="success">{sparklineTexte(points, colsSpark)}</Text>}
+          : Svg
+            ? <Svg {...sparklineSvg(points, POINTS, HAUTEUR_SVG)} height={HAUTEUR_SVG} />
+            : <Text color="success">{sparklineTexte(points, colsSpark)}</Text>}
 
         {/* Équipe */}
         {titre("Équipe", `${membres.length - 1} membres`)}
